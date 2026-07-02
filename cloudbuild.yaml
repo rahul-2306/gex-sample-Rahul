@@ -1,0 +1,37 @@
+steps:
+  # Build the Docker image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "us-central1-docker.pkg.dev/$PROJECT_ID/gex-sample-repo/gex-sample-cloud:latest"
+      - "."
+
+  # Push the image to Artifact Registry
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "us-central1-docker.pkg.dev/$PROJECT_ID/gex-sample-repo/gex-sample-cloud:latest"
+
+  # Deploy to Cloud Run
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "gex-sample-cloud"
+      - "--image=us-central1-docker.pkg.dev/$PROJECT_ID/gex-sample-repo/gex-sample-cloud:latest"
+      - "--region=us-central1"
+      - "--platform=managed"
+      - "--allow-unauthenticated"
+      - "--service-account=gex-runtime-sa@$PROJECT_ID.iam.gserviceaccount.com"
+      - "--port=8080"
+      - "--cpu=1"
+      - "--memory=512Mi"
+      - "--min-instances=0"
+      - "--max-instances=2"
+      - "--set-env-vars=FLASK_DEBUG=0,RATE_LIMIT_PER_MIN=60"
+      - "--set-secrets=SYNC_API_KEY=SYNC_API_KEY:latest,FLASK_SECRET_KEY=FLASK_SECRET_KEY:latest,WEBHOOK_SECRET=WEBHOOK_SECRET:latest"
+
+images:
+  - us-central1-docker.pkg.dev/$PROJECT_ID/gex-sample-repo/gex-sample-cloud:latest
