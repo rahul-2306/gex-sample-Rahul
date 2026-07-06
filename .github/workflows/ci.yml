@@ -26,19 +26,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run Local Tests
+      - name: Verify Project Structure
         run: |
-          if [ -d tests ]; then
-            pytest tests -v
-          else
-            echo "No local tests directory found. Skipping."
-          fi
+          pwd
+          ls -la
+          find . -maxdepth 2 | sort
 
-      - name: Upload Reports
+      - name: Configure PYTHONPATH
+        run: |
+          echo "PYTHONPATH=$GITHUB_WORKSPACE" >> $GITHUB_ENV
+
+      - name: Verify Python Imports
+        run: |
+          python -c "import sys; print(sys.path)"
+          python -c "import app; print('✓ app package imported successfully')"
+
+      - name: Run Functional Tests
+        run: |
+          python -m pytest tests -v
+
+      - name: Upload Test Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reports
+          name: test-reports
           path: |
             reports/
             coverage.xml
