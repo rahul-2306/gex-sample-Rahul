@@ -35,3 +35,50 @@ QA runs, roughly:
 # in the gex-sample-cloud-tests repo
 BASE_URL=https://your-service-xyz.a.run.app pytest -v
 ```
+
+---
+
+# Additional Automated Validation
+
+In addition to the QA black-box security suite, this repository contains an internal automated testing framework used during development and deployment validation.
+
+## API Test Coverage
+
+The API test suite validates:
+
+- Health endpoint
+- Dashboard
+- GEX API
+- Trade Ideas API
+- Synchronization endpoint
+- Authentication
+- Invalid requests
+- Error handling
+- Security headers
+- Response time
+
+Total automated API tests:
+
+- **44 Pytest API tests**
+
+## Security Validation
+
+Additional automated security validation includes:
+
+- SQL Injection payload validation
+- XSS payload validation
+- Authentication verification
+- Security header verification
+- Performance benchmarking
+
+## Load Testing
+
+Performance validation can also be executed using:
+
+- k6 Smoke Test
+- k6 Load Test
+- k6 Stress Test
+- k6 Spike Test
+- Locust concurrent user testing
+
+These additional tests complement the required QA validation suite and provide continuous verification during development.

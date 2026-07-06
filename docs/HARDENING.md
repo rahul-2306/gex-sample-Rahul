@@ -63,3 +63,33 @@ balancer + serverless NEG).
 - Consider a log-based alert on repeated `401/403/429`.
 - If you persist SQLite, use a private GCS bucket (no public access) and rely on
   Google-managed encryption at rest.
+
+---
+
+## Continuous Security Validation
+
+In addition to the runtime security controls implemented by the application, the repository contains automated validation tools to continuously verify the deployed service.
+
+### Automated API Tests
+
+Pytest-based API tests validate:
+
+- Functional endpoints
+- Authentication
+- Error handling
+- Security headers
+- Response time
+
+### Interactive Cloud API Security Tester
+
+The `scanner/` application provides an interactive browser-based interface for validating deployed Cloud Run services.
+
+The scanner performs:
+
+- Functional endpoint testing
+- SQL Injection validation
+- XSS validation
+- Security header verification
+- Basic performance benchmarking
+
+These tools provide an additional verification layer before deploying changes to production.

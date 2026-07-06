@@ -213,6 +213,60 @@ During implementation, several deployment and infrastructure challenges were enc
 - Resolved Cloud Build IAM permission issues by granting only the required roles for Storage, Artifact Registry, Cloud Run deployment, and logging.
 - Validated the deployment using both manual verification and the provided QA security test suite.
 
+## Additional Security Validation and Testing
+
+Beyond the required QA security validation, the project was extended with additional automated testing and security verification to improve confidence in the deployment.
+
+### Automated API Testing
+
+An API test suite was created using **Pytest** and **Requests** to validate the deployed Cloud Run service.
+
+The automated tests verify:
+
+- Health endpoint availability
+- Dashboard accessibility
+- GEX API endpoint
+- Trade Ideas API endpoint
+- Synchronization endpoint authentication
+- Invalid authentication handling
+- Invalid request validation
+- Security header verification
+- Error handling
+- Response time validation
+
+A total of **44 automated API tests** were executed successfully against the deployed Cloud Run service.
+
+### Interactive Cloud API Security Tester
+
+The repository also includes a lightweight Cloud API Security Tester located under the `scanner/` directory.
+
+The scanner provides a browser-based interface for validating a deployed Cloud Run application.
+
+The scanner performs:
+
+- Functional endpoint validation
+- Authentication validation
+- SQL Injection testing
+- XSS payload validation
+- Security header verification
+- Basic performance benchmarking
+
+The scanner accepts a Cloud Run URL together with optional authentication credentials and generates a summarized security report.
+
+### Performance Testing
+
+Additional performance validation was performed using:
+
+- Pytest response-time validation
+- k6 smoke testing
+- k6 load testing
+- k6 stress testing
+- k6 spike testing
+- Locust concurrent user testing
+
+These tests provide additional confidence that the deployed service remains responsive while maintaining the required security controls.
+
+
 ## Future Improvements
 
 The current solution satisfies all assignment requirements. Additional production enhancements could include:

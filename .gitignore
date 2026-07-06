@@ -9,3 +9,21 @@ data/
 *.db-shm
 .pytest_cache/
 .DS_Store
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+
+# Pytest reports
+reports/
+.pytest_cache/
+
+# macOS
+.DS_Store
