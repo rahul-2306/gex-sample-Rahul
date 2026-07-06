@@ -6,16 +6,17 @@ on:
       - main
       - master
   pull_request:
+  workflow_dispatch:
 
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -25,15 +26,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run Local Unit Tests
+      - name: Run Local Tests
         run: |
-          pytest tests -v
+          if [ -d tests ]; then
+            pytest tests -v
+          else
+            echo "No local tests directory found. Skipping."
+          fi
 
-      - name: Upload Test Results
+      - name: Upload Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unit-test-results
+          name: reports
           path: |
             reports/
             coverage.xml
+          if-no-files-found: ignore

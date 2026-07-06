@@ -1,0 +1,96 @@
+name: Cloud Run Integration Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Verify Repository Secrets
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "BASE_URL secret missing"
+            exit 1
+          fi
+
+          if [ -z "$SYNC_API_KEY" ]; then
+            echo "SYNC_API_KEY secret missing"
+            exit 1
+          fi
+
+          echo "BASE_URL configured"
+          echo "SYNC_API_KEY length: ${#SYNC_API_KEY}"
+
+      - name: Verify Cloud Run Health
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: |
+          curl --fail "$BASE_URL/api/health"
+
+      - name: Verify Sync Authentication
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+        run: |
+          STATUS=$(curl -s \
+            -o response.json \
+            -w "%{http_code}" \
+            -H "X-Sync-Key: $SYNC_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "table":"trade_ideas",
+              "rows":[
+                {
+                  "ts":"2026-07-06T10:00:00Z",
+                  "strategy":"GitHub Integration",
+                  "short_strike":6200,
+                  "long_strike":6150,
+                  "credit":1.25,
+                  "status":"OPEN"
+                }
+              ]
+            }' \
+            "$BASE_URL/api/sync/push")
+
+          echo "HTTP Status: $STATUS"
+          cat response.json
+
+          if [ "$STATUS" != "200" ]; then
+            exit 1
+          fi
+
+      - name: Run API Integration Tests
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+        run: |
+          mkdir -p reports
+
+          pytest api-tests -v \
+            --html=reports/report.html \
+            --self-contained-html
+
+      - name: Upload HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-report
+          path: reports/
