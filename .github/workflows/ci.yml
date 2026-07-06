@@ -1,43 +1,39 @@
-name: API Test
+name: Python CI
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
 
 jobs:
-  api-test:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - run: pip install -r requirements-dev.txt
-
-      - name: Show Environment
-        env:
-          BASE_URL: ${{ secrets.BASE_URL }}
-          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+      - name: Install Dependencies
         run: |
-          echo "BASE_URL=$BASE_URL"
-          echo "SYNC_API_KEY length=${#SYNC_API_KEY}"
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
 
-      - name: Test Authentication
-        env:
-          BASE_URL: ${{ secrets.BASE_URL }}
-          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+      - name: Run Local Unit Tests
         run: |
-          STATUS=$(curl -s -o response.json -w "%{http_code}" \
-            -H "X-Sync-Key: $SYNC_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"table":"trade_ideas","rows":[{"ts":"2026-07-06T10:00:00Z","strategy":"CI","short_strike":6200,"long_strike":6150,"credit":1.25,"status":"OPEN"}]}' \
-            "$BASE_URL/api/sync/push")
+          pytest tests -v
 
-          echo "HTTP Status: $STATUS"
-          cat response.json
-
-          if [ "$STATUS" != "200" ]; then
-            exit 1
-          fi
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: |
+            reports/
+            coverage.xml
