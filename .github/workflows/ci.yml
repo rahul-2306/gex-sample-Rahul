@@ -24,22 +24,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-     - name: Verify environment
-       env:
-         BASE_URL: ${{ secrets.BASE_URL }}
-         SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
-       run: |
-         echo "BASE_URL=$BASE_URL"
-         echo "SYNC_API_KEY length=${#SYNC_API_KEY}"
+      - name: Verify environment
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+        run: |
+          echo "BASE_URL=$BASE_URL"
+          echo "SYNC_API_KEY length=${#SYNC_API_KEY}"
+
+      - name: Verify Sync API
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
+        run: |
+          curl -i \
+            -H "X-Sync-Key: $SYNC_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"table":"trade_ideas","rows":[{"ts":"2026-07-06T10:00:00Z","strategy":"CI","short_strike":6200,"long_strike":6150,"credit":1.25,"status":"OPEN"}]}' \
+            "$BASE_URL/api/sync/push"
 
       - name: Run API tests
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
           SYNC_API_KEY: ${{ secrets.SYNC_API_KEY }}
         run: |
-          pytest api-tests \
-            --cov=app \
-            --cov-report=term \
-            --cov-report=xml \
+          pytest api-tests -v \
             --html=reports/report.html \
             --self-contained-html
