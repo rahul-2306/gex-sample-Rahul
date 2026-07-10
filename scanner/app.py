@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, render_template, request, jsonify
 
 from engine.functional import run_functional_tests
@@ -48,9 +50,11 @@ def run_scanner():
     return jsonify(report)
 
 
+
+
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5001,
-        debug=True,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8080)),
+        debug=False,
     )
